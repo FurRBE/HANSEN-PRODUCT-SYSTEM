@@ -1,0 +1,49 @@
+:root {
+  --paper: #f6f1e8;
+  --card: #ffffff;
+  --ink: #201d18;
+  --ink-soft: #47413a;
+  --muted: #8d8577;
+  --hairline: #e6ddcc;
+  --accent: #a4653f;
+  --accent-soft: #c89a78;
+  --serif: 'Georgia', 'Times New Roman', 'Songti SC', serif;
+  --sans: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Noto Sans SC',
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--sans);
+  color: var(--ink);
+  background: #e7decf;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font-family: inherit;
+}
