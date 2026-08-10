@@ -1,21 +1,28 @@
 <script setup>
-defineProps({
+import { useImageSrc } from '@/store/useStore'
+
+const props = defineProps({
   product: { type: Object, required: true },
+  category: { type: Object, default: null },
 })
+
+const heroImage = useImageSrc(() => props.product?.image)
 </script>
 
 <template>
   <section class="hero" data-section="hero">
-    <img class="hero-img" :src="product.image" :alt="product.name" />
+    <img class="hero-img" :src="heroImage" :alt="product?.name" />
     <div class="hero-mask"></div>
     <div class="hero-top">
       <span class="brand">HANSON · 翰森</span>
       <span class="tag">热升华定制</span>
     </div>
     <div class="hero-bottom">
-      <span class="pill">{{ product.series }}</span>
-      <h1 class="name">{{ product.name }}</h1>
-      <p class="tagline">{{ product.tagline }}</p>
+      <span class="pill">
+        {{ category?.ipSeries || category?.productType }}
+      </span>
+      <h1 class="name">{{ product?.name }}</h1>
+      <p class="tagline">{{ product?.subtitle }}</p>
     </div>
   </section>
 </template>

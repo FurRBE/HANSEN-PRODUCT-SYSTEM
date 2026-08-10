@@ -1,10 +1,10 @@
 import html2canvas from 'html2canvas-pro'
+import { ensureAllImages, store } from '@/store/useStore'
 
 export const EXPORT_WIDTH = 750
 export const SCALE = 2
 
-export const SECTION_NAMES = {
-  hero: '封面',
+const DEFAULT_NAMES = {
   info: '商品信息',
   features: '工艺亮点',
   craft: '工艺流程',
@@ -14,6 +14,17 @@ export const SECTION_NAMES = {
 
 function pad(n) {
   return String(n).padStart(2, '0')
+}
+
+function sectionNamesFor(category) {
+  const names = { hero: '封面' }
+  const modules = category?.modules || {}
+  Object.keys(DEFAULT_NAMES).forEach((key) => {
+    if (modules[key]?.enabled) {
+      names[key] = modules[key].title || DEFAULT_NAMES[key]
+    }
+  })
+  return names
 }
 
 function canvasToBlob(canvas, format) {
@@ -41,11 +52,9 @@ async function waitForStage(stage) {
   await new Promise((resolve) => setTimeout(resolve, 150))
 }
 
-/**
- * 将舞台中每个 [data-section] 板块截图为独立 canvas
- */
 export async function captureSections(stage, onMessage = () => {}) {
   await waitForStage(stage)
+  const backgroundColor = getComputedStyle(stage).backgroundColor || '#f6f1e8'
   const sections = Array.from(stage.querySelectorAll('[data-section]'))
   const result = []
   for (let i = 0; i < sections.length; i += 1) {
@@ -56,7 +65,7 @@ export async function captureSections(stage, onMessage = () => {}) {
       height: el.offsetHeight,
       scale: SCALE,
       useCORS: true,
-      backgroundColor: '#f6f1e8',
+      backgroundColor,
       logging: false,
       scrollX: 0,
       scrollY: 0,
@@ -66,17 +75,14 @@ export async function captureSections(stage, onMessage = () => {}) {
   return result
 }
 
-/**
- * 将各板块合并为一张完整长图
- */
-export function mergeCanvases(canvases) {
+export function mergeCanvases(canvases, backgroundColor) {
   const width = EXPORT_WIDTH * SCALE
   const height = canvases.reduce((sum, item) => sum + item.canvas.height, 0)
   const merged = document.createElement('canvas')
   merged.width = width
   merged.height = height
   const ctx = merged.getContext('2d')
-  ctx.fillStyle = '#f6f1e8'
+  ctx.fillStyle = backgroundColor
   ctx.fillRect(0, 0, width, height)
   let y = 0
   canvases.forEach(({ canvas }) => {
@@ -86,10 +92,7 @@ export function mergeCanvases(canvases) {
   return merged
 }
 
-/**
- * 将长图按固定高度切分为多张
- */
-export function sliceCanvas(canvas, chunkPx) {
+export function sliceCanvas(canvas, chunkPx, backgroundColor) {
   const chunks = []
   const total = canvas.height
   const count = Math.max(1, Math.ceil(total / chunkPx))
@@ -99,33 +102,50 @@ export function sliceCanvas(canvas, chunkPx) {
     chunk.width = canvas.width
     chunk.height = height
     const ctx = chunk.getContext('2d')
-    ctx.fillStyle = '#f6f1e8'
+    ctx.fillStyle = backgroundColor
     ctx.fillRect(0, 0, canvas.width, height)
-    ctx.drawImage(canvas, 0, i * chunkPx, canvas.width, height, 0, 0, canvas.width, height)
+    ctx.drawImage(
+      canvas,
+      0,
+      i * chunkPx,
+      canvas.width,
+      height,
+      0,
+      0,
+      canvas.width,
+      height,
+    )
     chunks.push(chunk)
   }
   return chunks
 }
 
-/**
- * 导出单件商品，返回 [{ name, blob }]
- */
 export async function exportProduct(
   product,
-  { mode = 'sections', chunkCssPx = 1500, format = 'jpeg', includeFull = false } = {},
+  {
+    mode = 'sections',
+    chunkCssPx = 1500,
+    format = 'jpeg',
+    includeFull = false,
+  } = {},
   onMessage = () => {},
 ) {
   const stage = document.querySelector('[data-export-stage]')
   if (!stage) throw new Error('导出舞台未就绪')
 
+  await ensureAllImages(product)
+  const category = store.categories.find((item) => item.id === product.categoryId)
+  const names = sectionNamesFor(category)
   const canvases = await captureSections(stage, onMessage)
+  const backgroundColor =
+    getComputedStyle(stage).backgroundColor || '#f6f1e8'
   const ext = format === 'png' ? 'png' : 'jpg'
   const files = []
 
   if (mode === 'sections') {
     for (let i = 0; i < canvases.length; i += 1) {
       const { key, canvas } = canvases[i]
-      const name = `${pad(i + 1)}-${SECTION_NAMES[key] || key}.${ext}`
+      const name = `${pad(i + 1)}-${names[key] || key}.${ext}`
       onMessage(`正在导出 ${name}`)
       files.push({ name, blob: await canvasToBlob(canvas, format) })
     }
@@ -133,9 +153,8 @@ export async function exportProduct(
   }
 
   onMessage('正在合并长图')
-  const merged = mergeCanvases(canvases)
-  const chunkPx = chunkCssPx * SCALE
-  const chunks = sliceCanvas(merged, chunkPx)
+  const merged = mergeCanvases(canvases, backgroundColor)
+  const chunks = sliceCanvas(merged, chunkCssPx * SCALE, backgroundColor)
   for (let i = 0; i < chunks.length; i += 1) {
     const name = `${pad(i + 1)}.${ext}`
     onMessage(`正在导出 ${name}`)

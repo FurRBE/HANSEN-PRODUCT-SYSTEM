@@ -7,6 +7,15 @@
   --hairline: #e6ddcc;
   --accent: #a4653f;
   --accent-soft: #c89a78;
+  --panel: #efe7d8;
+  --panel-soft: #f1ebe0;
+  --chip-bg: #faf7f0;
+  --placeholder-bg: #f1ebe0;
+  --placeholder-line: #d8cebb;
+  --placeholder-mark: #b9ad97;
+  --placeholder-text: #a89d89;
+  --footnote: #b3a995;
+  --app-bg: #e7decf;
   --serif: 'Georgia', 'Times New Roman', 'Songti SC', serif;
   --sans: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Noto Sans SC',
     sans-serif;
@@ -25,7 +34,7 @@ body {
 body {
   font-family: var(--sans);
   color: var(--ink);
-  background: #e7decf;
+  background: var(--app-bg);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }

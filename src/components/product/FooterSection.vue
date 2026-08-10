@@ -1,6 +1,14 @@
+<script setup>
+defineProps({
+  category: { type: Object, default: null },
+})
+</script>
+
 <template>
   <footer class="footer" data-section="footer">
-    <div class="brand">HANSON · 翰森工作室</div>
+    <div class="brand">
+      HANSON · {{ category?.manufacturer || '翰森工作室' }}
+    </div>
     <p class="slogan">每一件器物，都经得起日常的使用与时间的注视</p>
     <div class="divider"></div>
     <p class="meta">热升华定制 · 高温转印 · 图案永久附着</p>
@@ -45,6 +53,6 @@
 .notice {
   margin-top: 16px;
   font-size: 19px;
-  color: #b3a995;
+  color: var(--footnote);
 }
 </style>

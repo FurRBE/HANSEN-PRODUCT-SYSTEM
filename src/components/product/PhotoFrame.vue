@@ -1,13 +1,15 @@
 <script setup>
 import { ref, watch } from 'vue'
+import { useImageSrc } from '@/store/useStore'
 
 const props = defineProps({
-  src: { type: String, default: '' },
+  src: { type: [String, Object], default: '' },
   height: { type: Number, default: 400 },
   text: { type: String, default: '工艺照片待补充' },
 })
 
 const failed = ref(false)
+const resolved = useImageSrc(() => props.src)
 
 watch(
   () => props.src,
@@ -19,7 +21,7 @@ watch(
 
 <template>
   <div class="photo-frame" :style="{ height: height + 'px' }">
-    <img v-if="src && !failed" :src="src" :alt="text" @error="failed = true" />
+    <img v-if="resolved && !failed" :src="resolved" :alt="text" @error="failed = true" />
     <div v-else class="placeholder">
       <span class="mark">＋</span>
       <span class="ph-text">{{ text }}</span>
@@ -32,7 +34,7 @@ watch(
   width: 100%;
   border-radius: 16px;
   overflow: hidden;
-  background: #efe8db;
+  background: var(--panel-soft);
 }
 
 img {
@@ -48,21 +50,21 @@ img {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  border: 2px dashed #d8cebb;
+  border: 2px dashed var(--placeholder-line);
   border-radius: 16px;
-  background: #f1ebe0;
+  background: var(--placeholder-bg);
 }
 
 .mark {
   font-size: 44px;
-  color: #b9ad97;
+  color: var(--placeholder-mark);
   line-height: 1;
 }
 
 .ph-text {
   margin-top: 18px;
   font-size: 22px;
-  color: #a89d89;
+  color: var(--placeholder-text);
   letter-spacing: 0.1em;
 }
 </style>

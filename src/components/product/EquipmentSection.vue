@@ -1,38 +1,43 @@
 <script setup>
 import SectionHeader from './SectionHeader.vue'
 import PhotoFrame from './PhotoFrame.vue'
-import { consumables, equipment } from '@/data/craft'
 
-function devicePhoto(key) {
-  return `/设备与工艺过程照片/设备图/${key}.jpg`
+defineProps({
+  module: { type: Object, required: true },
+})
+
+function splitItems(text) {
+  return String(text || '')
+    .split(/[、，,]/)
+    .map((item) => item.trim())
+    .filter(Boolean)
 }
-
-const devices = [
-  { ...equipment.printer, photo: devicePhoto('printer') },
-  { ...equipment.press, photo: devicePhoto('press') },
-]
 </script>
 
 <template>
   <section class="equipment-section" data-section="equipment">
     <SectionHeader
-      overline="Equipment"
-      title="设备与耗材"
-      intro="每一件作品，都由专业打印与烫印设备完成，全程可控、稳定复现。"
+      :overline="module.overline || 'Equipment'"
+      :title="module.title || '设备与耗材'"
+      :intro="module.intro || ''"
     />
     <div class="device-cards">
-      <div v-for="device in devices" :key="device.name" class="device-card">
+      <div
+        v-for="device in module.devices"
+        :key="device.id || device.name"
+        class="device-card"
+      >
         <span class="d-label">{{ device.label }}</span>
         <h3 class="d-name">{{ device.name }}</h3>
         <p class="d-note">{{ device.note }}</p>
         <PhotoFrame
           class="d-photo"
-          :src="device.photo"
+          :src="device.image"
           :height="230"
           :text="`${device.label} · 设备照片待补充`"
         />
         <div class="chips">
-          <span v-for="item in device.items" :key="item" class="chip">
+          <span v-for="item in splitItems(device.itemsText)" :key="item" class="chip">
             {{ item }}
           </span>
         </div>
@@ -41,8 +46,12 @@ const devices = [
     <div class="consumables">
       <span class="c-label">辅材耗材</span>
       <div class="chips">
-        <span v-for="item in consumables" :key="item" class="chip">
-          {{ item }}
+        <span
+          v-for="item in module.consumables"
+          :key="item.id || item.value"
+          class="chip"
+        >
+          {{ item.value }}
         </span>
       </div>
     </div>
@@ -107,13 +116,13 @@ const devices = [
   color: var(--ink-soft);
   border: 1px solid var(--hairline);
   border-radius: 999px;
-  background: #faf7f0;
+  background: var(--chip-bg);
 }
 
 .consumables {
   margin: 30px 48px 0;
   padding: 28px 32px;
-  background: #efe7d8;
+  background: var(--panel);
   border-radius: 16px;
 }
 
@@ -129,6 +138,6 @@ const devices = [
 }
 
 .consumables .chip {
-  background: #ffffff;
+  background: var(--card);
 }
 </style>

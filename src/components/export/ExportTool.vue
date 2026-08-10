@@ -3,7 +3,7 @@ import { computed, nextTick, ref } from 'vue'
 import { saveAs } from 'file-saver'
 import JSZip from 'jszip'
 import ProductDetailLayout from '@/components/product/ProductDetailLayout.vue'
-import { products } from '@/data/products'
+import { store } from '@/store/useStore'
 import { exportProduct } from './exportUtils'
 
 const stageRef = ref(null)
@@ -20,13 +20,9 @@ const progress = ref(0)
 const status = ref('')
 
 const targets = computed(() => {
-  if (selected.value === 'all') return products
-  return products.filter((item) => item.slug === selected.value)
+  if (selected.value === 'all') return store.products
+  return store.products.filter((item) => item.id === selected.value)
 })
-
-function pad(n) {
-  return String(n).padStart(2, '0')
-}
 
 async function runExport(forceAll = false) {
   if (busy.value) return
@@ -34,7 +30,7 @@ async function runExport(forceAll = false) {
   progress.value = 0
   status.value = ''
 
-  const list = forceAll ? products : targets.value
+  const list = forceAll ? store.products : targets.value
   const zip = new JSZip()
   let done = 0
 
@@ -67,7 +63,7 @@ async function runExport(forceAll = false) {
 
     status.value = '正在打包压缩…'
     const blob = await zip.generateAsync({ type: 'blob' })
-    const count = list.length > 1 ? `${list.length}件` : list[0].name
+    const count = list.length > 1 ? `${list.length}件商品` : list[0].name
     saveAs(blob, `翰森商品详情组图_${count}.zip`)
     status.value = `导出完成：${count}，请查看下载文件`
   } catch (error) {
@@ -90,14 +86,14 @@ async function runExport(forceAll = false) {
           :class="{ active: selected === 'all' }"
           @click="selected = 'all'"
         >
-          全部（{{ products.length }}件）
+          全部（{{ store.products.length }}件）
         </button>
         <button
-          v-for="item in products"
-          :key="item.slug"
+          v-for="item in store.products"
+          :key="item.id"
           class="chip"
-          :class="{ active: selected === item.slug }"
-          @click="selected = item.slug"
+          :class="{ active: selected === item.id }"
+          @click="selected = item.id"
         >
           {{ item.name }}
         </button>
@@ -164,11 +160,11 @@ async function runExport(forceAll = false) {
     </div>
 
     <div class="actions">
-      <button class="btn primary" :disabled="busy" @click="runExport(false)">
+      <button class="btn primary" :disabled="busy || store.products.length === 0" @click="runExport(false)">
         导出所选商品
       </button>
-      <button class="btn" :disabled="busy" @click="runExport(true)">
-        导出全部（7件）
+      <button class="btn" :disabled="busy || store.products.length === 0" @click="runExport(true)">
+        导出全部（{{ store.products.length }}件）
       </button>
     </div>
 
@@ -219,7 +215,7 @@ async function runExport(forceAll = false) {
   padding: 10px 18px;
   font-size: 14px;
   color: var(--ink-soft);
-  background: #faf7f0;
+  background: var(--chip-bg);
   border: 1px solid var(--hairline);
   border-radius: 999px;
   cursor: pointer;
@@ -256,7 +252,7 @@ async function runExport(forceAll = false) {
   padding: 14px 30px;
   font-size: 15px;
   color: var(--ink);
-  background: #ffffff;
+  background: var(--card);
   border: 1px solid var(--ink);
   border-radius: 999px;
   cursor: pointer;
@@ -283,7 +279,7 @@ async function runExport(forceAll = false) {
 .bar {
   height: 6px;
   overflow: hidden;
-  background: #efe8db;
+  background: var(--panel-soft);
   border-radius: 999px;
 }
 

@@ -2,15 +2,20 @@
 import SectionHeader from './SectionHeader.vue'
 
 defineProps({
-  product: { type: Object, required: true },
+  module: { type: Object, required: true },
+  product: { type: Object, default: null },
 })
 </script>
 
 <template>
   <section class="info-section" data-section="info">
-    <SectionHeader overline="Basic Info" title="商品信息" :intro="product.desc" />
+    <SectionHeader
+      :overline="module.overline || 'Basic Info'"
+      :title="module.title || '商品信息'"
+      :intro="product?.desc || module.desc || ''"
+    />
     <div class="info-card">
-      <div v-for="row in product.specs" :key="row.label" class="row">
+      <div v-for="row in module.specs" :key="row.id || row.label" class="row">
         <span class="label">{{ row.label }}</span>
         <span class="value">{{ row.value }}</span>
       </div>
