@@ -1,5 +1,5 @@
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, toRaw } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import RowsEditor from '@/components/common/RowsEditor.vue'
 import { createEmptyCategory, saveCategory, store } from '@/store/useStore'
@@ -13,7 +13,8 @@ const form = reactive(createEmptyCategory())
 
 if (isEdit.value) {
   const source = store.categories.find((item) => item.id === route.params.id)
-  if (source) Object.assign(form, structuredClone(source))
+  // 注意：store 中的对象是响应式代理，不能直接 structuredClone，需先 toRaw 解包
+  if (source) Object.assign(form, structuredClone(toRaw(source)))
 }
 
 const moduleOptions = [

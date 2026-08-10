@@ -1,6 +1,7 @@
 <script setup>
 import { computed, watchEffect } from 'vue'
 import { useRoute } from 'vue-router'
+import ErrorBoundary from '@/components/common/ErrorBoundary.vue'
 
 const route = useRoute()
 
@@ -23,7 +24,9 @@ watchEffect(() => {
         </div>
       </div>
     </nav>
-    <router-view />
+    <ErrorBoundary>
+      <router-view />
+    </ErrorBoundary>
   </div>
 </template>
 
