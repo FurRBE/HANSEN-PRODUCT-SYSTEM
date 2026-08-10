@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import ProductDetailLayout from '@/components/product/ProductDetailLayout.vue'
+import QuickExport from '@/components/export/QuickExport.vue'
 import { store } from '@/store/useStore'
 
 const route = useRoute()
@@ -16,6 +17,7 @@ const product = computed(() =>
     <div v-if="product" class="stage">
       <router-link to="/products" class="back">← 返回产品列表</router-link>
       <ProductDetailLayout :product="product" />
+      <QuickExport :product="product" />
     </div>
     <div v-else class="missing">未找到该产品</div>
   </div>

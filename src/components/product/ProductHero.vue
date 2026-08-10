@@ -14,7 +14,9 @@ const heroImage = useImageSrc(() => props.product?.image)
     <img class="hero-img" :src="heroImage" :alt="product?.name" />
     <div class="hero-mask"></div>
     <div class="hero-top">
-      <span class="brand">HANSON · 翰森</span>
+      <span class="brand">
+        HANSON · {{ category?.manufacturer || '翰森工作室' }}
+      </span>
       <span class="tag">热升华定制</span>
     </div>
     <div class="hero-bottom">

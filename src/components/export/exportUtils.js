@@ -129,8 +129,9 @@ export async function exportProduct(
     includeFull = false,
   } = {},
   onMessage = () => {},
+  stageElement = null,
 ) {
-  const stage = document.querySelector('[data-export-stage]')
+  const stage = stageElement || document.querySelector('[data-export-stage]')
   if (!stage) throw new Error('导出舞台未就绪')
 
   await ensureAllImages(product)
