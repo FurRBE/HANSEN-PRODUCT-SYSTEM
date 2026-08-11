@@ -1,10 +1,19 @@
 <script setup>
+import { computed } from 'vue'
 import SectionHeader from './SectionHeader.vue'
 import PhotoFrame from './PhotoFrame.vue'
+import { store } from '@/store/useStore'
 
-defineProps({
+const props = defineProps({
   module: { type: Object, required: true },
 })
+
+const hideParams = computed(
+  () =>
+    store.hideProcessInfo &&
+    props.module.params.length > 0 &&
+    props.module.params.every((param) => param.sensitive),
+)
 </script>
 
 <template>
@@ -14,7 +23,7 @@ defineProps({
       :title="module.title || '工艺流程'"
       :intro="module.intro || ''"
     />
-    <div class="params">
+    <div v-if="module.params.length > 0 && !hideParams" class="params">
       <div v-for="p in module.params" :key="p.id || p.label" class="param">
         <span class="p-label">{{ p.label }}</span>
         <span class="p-value">{{ p.value }}</span>
@@ -28,7 +37,9 @@ defineProps({
         </div>
         <div class="body">
           <h3 class="step-title">{{ step.title }}</h3>
-          <p class="step-desc">{{ step.desc }}</p>
+          <p v-if="!store.hideProcessInfo || !step.sensitiveDesc" class="step-desc">
+            {{ step.desc }}
+          </p>
           <PhotoFrame
             class="step-photo"
             :src="step.image"

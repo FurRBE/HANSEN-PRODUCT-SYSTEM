@@ -64,7 +64,7 @@ async function runExport(forceAll = false) {
     status.value = '正在打包压缩…'
     const blob = await zip.generateAsync({ type: 'blob' })
     const count = list.length > 1 ? `${list.length}件商品` : list[0].name
-    saveAs(blob, `翰森商品详情组图_${count}.zip`)
+    saveAs(blob, `瀚森商品详情组图_${count}.zip`)
     status.value = `导出完成：${count}，请查看下载文件`
   } catch (error) {
     console.error(error)
@@ -157,6 +157,14 @@ async function runExport(forceAll = false) {
           PNG
         </button>
       </div>
+    </div>
+
+    <div class="field">
+      <span class="label">隐藏工艺信息</span>
+      <label class="check">
+        <input v-model="store.hideProcessInfo" type="checkbox" />
+        导出时隐藏工艺参数、步骤说明与具体设备信息
+      </label>
     </div>
 
     <div class="actions">

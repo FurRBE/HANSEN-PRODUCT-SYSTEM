@@ -8,7 +8,7 @@ const route = useRoute()
 const showNav = computed(() => route.name !== 'product-preview')
 
 watchEffect(() => {
-  document.title = route.meta?.title || '翰森 · 商品系统'
+  document.title = route.meta?.title || '瀚森 · 商品系统'
 })
 </script>
 
@@ -16,7 +16,7 @@ watchEffect(() => {
   <div class="app">
     <nav v-if="showNav" class="topnav">
       <div class="nav-inner">
-        <router-link to="/" class="logo">翰森 · 商品系统</router-link>
+        <router-link to="/" class="logo">瀚森 · 商品系统</router-link>
         <div class="links">
           <router-link to="/">工作台</router-link>
           <router-link to="/categories">产品种类</router-link>

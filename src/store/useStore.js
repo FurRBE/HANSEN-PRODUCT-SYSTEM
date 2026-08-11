@@ -8,6 +8,7 @@ export const store = reactive({
   categories: [],
   products: [],
   colorSchemeId: 'warm',
+  hideProcessInfo: false,
 })
 
 /** 上传图片的 blob 对象 URL 缓存（id -> objectURL） */
@@ -21,6 +22,7 @@ async function persist() {
     categories: store.categories,
     products: store.products,
     colorSchemeId: store.colorSchemeId,
+    hideProcessInfo: store.hideProcessInfo,
   }
   await dbSet('main', JSON.stringify(state))
 }
@@ -48,23 +50,55 @@ export async function initStore() {
       store.categories = state.categories || []
       store.products = state.products || []
       store.colorSchemeId = state.colorSchemeId || 'warm'
+      store.hideProcessInfo = Boolean(state.hideProcessInfo)
     } else {
       store.categories = structuredClone(seedCategories)
       store.products = structuredClone(seedProducts)
+      store.hideProcessInfo = false
       await persist()
     }
   } catch (error) {
     console.error('读取本地数据失败，使用初始数据', error)
     store.categories = structuredClone(seedCategories)
     store.products = structuredClone(seedProducts)
+    store.hideProcessInfo = false
   }
+  store.categories.forEach(normalizeCategory)
   applyScheme(store.colorSchemeId)
   store.ready = true
+}
+
+/**
+ * 兼容旧数据：为缺少敏感标记的字段补齐默认值
+ */
+function normalizeCategory(category) {
+  const craft = category?.modules?.craft
+  if (craft) {
+    ;(craft.params || []).forEach((param) => {
+      if (param.sensitive === undefined) param.sensitive = true
+    })
+    ;(craft.steps || []).forEach((step) => {
+      if (step.sensitiveDesc === undefined) step.sensitiveDesc = true
+    })
+  }
+  const equipment = category?.modules?.equipment
+  if (equipment) {
+    ;(equipment.devices || []).forEach((device) => {
+      if (device.sensitive === undefined) device.sensitive = true
+    })
+    if (equipment.consumablesSensitive === undefined) {
+      equipment.consumablesSensitive = true
+    }
+  }
 }
 
 export function setColorScheme(id) {
   store.colorSchemeId = id
   applyScheme(id)
+}
+
+export function setHideProcessInfo(value) {
+  store.hideProcessInfo = Boolean(value)
 }
 
 function newId(prefix = '') {
@@ -180,6 +214,7 @@ export function createEmptyCategory() {
         intro: '',
         devices: [],
         consumables: [],
+        consumablesSensitive: true,
       },
       footer: {
         enabled: true,

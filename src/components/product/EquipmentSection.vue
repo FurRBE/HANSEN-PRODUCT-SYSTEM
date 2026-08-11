@@ -1,6 +1,7 @@
 <script setup>
 import SectionHeader from './SectionHeader.vue'
 import PhotoFrame from './PhotoFrame.vue'
+import { store } from '@/store/useStore'
 
 defineProps({
   module: { type: Object, required: true },
@@ -26,24 +27,30 @@ function splitItems(text) {
         v-for="device in module.devices"
         :key="device.id || device.name"
         class="device-card"
+        :class="{ 'hidden-device': store.hideProcessInfo && device.sensitive }"
       >
-        <span class="d-label">{{ device.label }}</span>
-        <h3 class="d-name">{{ device.name }}</h3>
-        <p class="d-note">{{ device.note }}</p>
-        <PhotoFrame
-          class="d-photo"
-          :src="device.image"
-          :height="230"
-          :text="`${device.label} · 设备照片待补充`"
-        />
-        <div class="chips">
-          <span v-for="item in splitItems(device.itemsText)" :key="item" class="chip">
-            {{ item }}
-          </span>
-        </div>
+        <template v-if="store.hideProcessInfo && device.sensitive">
+          <h3 class="d-name d-generic">{{ device.label }}</h3>
+        </template>
+        <template v-else>
+          <span class="d-label">{{ device.label }}</span>
+          <h3 class="d-name">{{ device.name }}</h3>
+          <p class="d-note">{{ device.note }}</p>
+          <PhotoFrame
+            class="d-photo"
+            :src="device.image"
+            :height="230"
+            :text="`${device.label} · 设备照片待补充`"
+          />
+          <div class="chips">
+            <span v-for="item in splitItems(device.itemsText)" :key="item" class="chip">
+              {{ item }}
+            </span>
+          </div>
+        </template>
       </div>
     </div>
-    <div class="consumables">
+    <div v-if="!store.hideProcessInfo || !module.consumablesSensitive" class="consumables">
       <span class="c-label">辅材耗材</span>
       <div class="chips">
         <span
@@ -91,6 +98,19 @@ function splitItems(text) {
   font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1.4;
+}
+
+.d-generic {
+  margin-top: 0;
+  font-size: 28px;
+  text-align: center;
+}
+
+.hidden-device {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
 }
 
 .d-note {

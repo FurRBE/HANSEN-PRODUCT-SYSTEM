@@ -4,6 +4,7 @@ import { saveAs } from 'file-saver'
 import JSZip from 'jszip'
 import ProductDetailLayout from '@/components/product/ProductDetailLayout.vue'
 import { exportProduct } from './exportUtils'
+import { setHideProcessInfo, store } from '@/store/useStore'
 
 const props = defineProps({
   product: { type: Object, required: true },
@@ -58,17 +59,35 @@ async function run() {
 
 <template>
   <div class="quick-export">
-    <button
-      type="button"
-      class="fab"
-      :class="{ active: open }"
-      @click="open = !open"
-    >
-      {{ open ? '收起' : '导出组图' }}
-    </button>
+    <div class="fab-group">
+      <button
+        type="button"
+        class="fab hide-fab"
+        :class="{ active: store.hideProcessInfo }"
+        @click="setHideProcessInfo(!store.hideProcessInfo)"
+      >
+        {{ store.hideProcessInfo ? '显示工艺信息' : '隐藏工艺信息' }}
+      </button>
+      <button
+        type="button"
+        class="fab"
+        :class="{ active: open }"
+        @click="open = !open"
+      >
+        {{ open ? '收起' : '导出组图' }}
+      </button>
+    </div>
 
     <div v-if="open" class="panel">
       <h3>快速导出 · {{ product.name }}</h3>
+
+      <div class="row">
+        <span class="label">隐藏工艺信息</span>
+        <label class="check">
+          <input v-model="store.hideProcessInfo" type="checkbox" />
+          隐藏工艺参数、步骤说明与具体设备信息
+        </label>
+      </div>
 
       <div class="row">
         <span class="label">导出模式</span>
@@ -161,11 +180,18 @@ async function run() {
 </template>
 
 <style scoped>
-.fab {
+.fab-group {
   position: fixed;
   right: 28px;
   bottom: 28px;
   z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.fab {
   padding: 14px 26px;
   font-size: 15px;
   letter-spacing: 0.06em;
@@ -181,10 +207,23 @@ async function run() {
   background: var(--accent);
 }
 
+.hide-fab {
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--ink);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+}
+
+.hide-fab.active {
+  color: #ffffff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
 .panel {
   position: fixed;
   right: 28px;
-  bottom: 84px;
+  bottom: 148px;
   z-index: 30;
   width: 330px;
   max-height: calc(100vh - 130px);

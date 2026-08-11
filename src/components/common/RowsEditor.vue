@@ -59,6 +59,10 @@ function remove(row) {
             rows="3"
             :placeholder="field.placeholder || ''"
           ></textarea>
+          <label v-else-if="field.type === 'check'" class="check">
+            <input v-model="row[field.key]" type="checkbox" />
+            <span>{{ field.label }}</span>
+          </label>
           <ImageUpload
             v-else-if="field.type === 'image'"
             v-model="row[field.key]"
@@ -153,6 +157,19 @@ function remove(row) {
 .field input:focus,
 .field textarea:focus {
   border-color: var(--accent-soft);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  padding: 11px 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.check input {
+  margin-right: 8px;
 }
 
 .add {

@@ -1,3 +1,4 @@
+// 数据库名保持稳定：改名会导致浏览器中已保存的商品数据不可见
 const DB_NAME = 'hanson-mall-db'
 const DB_VERSION = 1
 

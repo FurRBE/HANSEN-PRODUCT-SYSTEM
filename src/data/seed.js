@@ -11,7 +11,7 @@ const mugCategory = {
   id: 'cat-mug-daily',
   productType: '马克杯',
   ipSeries: '彩铅日常系列',
-  manufacturer: '翰森工作室',
+  manufacturer: '瀚森工作室',
   modules: {
     info: {
       enabled: true,
@@ -45,8 +45,8 @@ const mugCategory = {
       intro:
         '从一张白胚到一件完整的作品：打印、裁切、贴合，再经两次高温烘烤，让图案永久渗入器物表面。',
       params: [
-        { id: 'p1', label: '正面烘烤', value: '210°C · 900s' },
-        { id: 'p2', label: '反面烘烤', value: '210°C · 600s' },
+        { id: 'p1', label: '正面烘烤', value: '210°C · 900s', sensitive: true },
+        { id: 'p2', label: '反面烘烤', value: '210°C · 600s', sensitive: true },
       ],
       steps: [
         {
@@ -54,36 +54,42 @@ const mugCategory = {
           title: '图案打印',
           desc: '使用 EPSON L8508 喷墨打印机与热升华墨水，在热升华纸上打印尺寸合适的高清图案。',
           image: '/设备与工艺过程照片/马克杯工艺流程照片/print.jpg',
+          sensitiveDesc: true,
         },
         {
           id: 'm2',
           title: '精准裁切',
           desc: '按照杯体尺寸裁切图案，预留贴合余量，确保图案完整、居中。',
           image: '/设备与工艺过程照片/马克杯工艺流程照片/cut.jpg',
+          sensitiveDesc: true,
         },
         {
           id: 'm3',
           title: '粘贴固定',
           desc: '以高温胶布将图案平整粘贴于杯体，再附上一层热缩膜，让图案与杯身紧密贴合。',
           image: '/设备与工艺过程照片/马克杯工艺流程照片/tape.jpg',
+          sensitiveDesc: true,
         },
         {
           id: 'm4',
           title: '正面烘烤',
           desc: '放入 xTool 多功能烫画机净烟烘烤模组，以 210°C 烘烤 900 秒，让色彩充分渗入釉面。',
           image: '/设备与工艺过程照片/马克杯工艺流程照片/bake-front.jpg',
+          sensitiveDesc: true,
         },
         {
           id: 'm5',
           title: '反面烘烤',
           desc: '翻面后继续以 210°C 烘烤 600 秒，保证杯体四周图案均匀上色。',
           image: '/设备与工艺过程照片/马克杯工艺流程照片/bake-back.jpg',
+          sensitiveDesc: true,
         },
         {
           id: 'm6',
           title: '冷却成品',
           desc: '取出冷却，图案即永久热印于杯体。颜色艳丽、图案清晰，耐洗刷、久附着。',
           image: '/设备与工艺过程照片/马克杯工艺流程照片/cool.jpg',
+          sensitiveDesc: true,
         },
       ],
     },
@@ -100,6 +106,7 @@ const mugCategory = {
           note: '专业级喷墨打印 · 色彩还原稳定',
           itemsText: '热升华墨水、热升华纸',
           image: '/设备与工艺过程照片/设备图/printer.jpg',
+          sensitive: true,
         },
         {
           id: 'd2',
@@ -108,8 +115,10 @@ const mugCategory = {
           note: '精准控温 · 一机多用',
           itemsText: '热压模组、净烟烘烤模组',
           image: '/设备与工艺过程照片/设备图/press.jpg',
+          sensitive: true,
         },
       ],
+      consumablesSensitive: true,
       consumables: [
         { id: 'c1', value: '高温胶布' },
         { id: 'c2', value: '热缩膜' },
@@ -175,7 +184,7 @@ const coasterCategory = {
   id: 'cat-coaster-field',
   productType: '杯垫',
   ipSeries: '田野动物系列',
-  manufacturer: '翰森工作室',
+  manufacturer: '瀚森工作室',
   modules: {
     info: {
       enabled: true,
@@ -208,37 +217,44 @@ const coasterCategory = {
       title: '工艺流程',
       intro:
         '每一枚杯垫都经过打印、裁切、贴合与高温热压，图案在压力与温度下与印刷层融为一体，耐磨且长久附着。',
-      params: [{ id: 'p1', label: '热压参数', value: '200°C · 50kg · 60s' }],
+      params: [
+        { id: 'p1', label: '热压参数', value: '200°C · 50kg · 60s', sensitive: true },
+      ],
       steps: [
         {
           id: 'c1',
           title: '图案打印',
           desc: '使用 EPSON L8508 喷墨打印机与热升华墨水，在热升华纸上打印尺寸合适的高清图案。',
           image: '/设备与工艺过程照片/杯垫工艺流程照片/print.jpg',
+          sensitiveDesc: true,
         },
         {
           id: 'c2',
           title: '精准裁切',
           desc: '按照杯垫尺寸裁切图案，预留贴合余量，确保图案完整、居中。',
           image: '/设备与工艺过程照片/杯垫工艺流程照片/cut.jpg',
+          sensitiveDesc: true,
         },
         {
           id: 'c3',
           title: '粘贴固定',
           desc: '使用高温胶布将图案平整粘贴在杯垫的光滑印刷层上，确保无气泡、无褶皱。',
           image: '/设备与工艺过程照片/杯垫工艺流程照片/tape.jpg',
+          sensitiveDesc: true,
         },
         {
           id: 'c4',
           title: '高温热压',
           desc: '置于 xTool 多功能烫画机热压模组，顶部覆盖一张高温布，以 200°C · 50kg · 60s 进行热压。',
           image: '/设备与工艺过程照片/杯垫工艺流程照片/press.jpg',
+          sensitiveDesc: true,
         },
         {
           id: 'c5',
           title: '冷却成品',
           desc: '热压结束待冷却后，图案即热印于杯垫表面。颜色艳丽、图案清晰，耐磨损、久附着。',
           image: '/设备与工艺过程照片/杯垫工艺流程照片/cool.jpg',
+          sensitiveDesc: true,
         },
       ],
     },
@@ -255,6 +271,7 @@ const coasterCategory = {
           note: '专业级喷墨打印 · 色彩还原稳定',
           itemsText: '热升华墨水、热升华纸',
           image: '/设备与工艺过程照片/设备图/printer.jpg',
+          sensitive: true,
         },
         {
           id: 'd2',
@@ -263,8 +280,10 @@ const coasterCategory = {
           note: '精准控温 · 一机多用',
           itemsText: '热压模组、净烟烘烤模组、高温布',
           image: '/设备与工艺过程照片/设备图/press.jpg',
+          sensitive: true,
         },
       ],
+      consumablesSensitive: true,
       consumables: [
         { id: 'c1', value: '高温胶布' },
         { id: 'c2', value: '高温布' },

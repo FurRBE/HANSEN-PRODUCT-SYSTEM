@@ -11,8 +11,8 @@ const schemeColors = (scheme) => [scheme.vars['--paper'], scheme.vars['--accent'
   <div class="home">
     <header class="home-head">
       <div class="head-inner">
-        <div class="overline">HANSON · PRODUCT SYSTEM</div>
-        <h1>翰森商品详情页工作台</h1>
+        <div class="overline">HANSEN · PRODUCT SYSTEM</div>
+        <h1>瀚森商品详情页工作台</h1>
         <p class="sub">
           在产品种类中配置详情页的模块与内容，在产品中添加商品，然后一键导出组图上传商城后台。
         </p>

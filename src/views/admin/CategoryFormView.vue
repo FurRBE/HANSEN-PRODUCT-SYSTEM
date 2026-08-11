@@ -70,7 +70,7 @@ function save() {
           </label>
           <label class="field">
             <span>生产厂家名称</span>
-            <input v-model="form.manufacturer" placeholder="如：翰森工作室" />
+            <input v-model="form.manufacturer" placeholder="如：瀚森工作室" />
           </label>
         </div>
         <p class="hint">商品类型与 IP 系列共同决定一个种类，二者组合不能重复。</p>
@@ -167,9 +167,10 @@ function save() {
           :fields="[
             { key: 'label', label: '参数名' },
             { key: 'value', label: '参数值' },
+            { key: 'sensitive', label: '敏感参数', type: 'check' },
           ]"
           add-label="添加参数"
-          :add-factory="() => ({ ...newRow('param'), label: '', value: '' })"
+          :add-factory="() => ({ ...newRow('param'), label: '', value: '', sensitive: true })"
         />
         <h3>工艺步骤</h3>
         <RowsEditor
@@ -177,10 +178,17 @@ function save() {
           :fields="[
             { key: 'title', label: '步骤名称' },
             { key: 'desc', label: '步骤说明', type: 'textarea' },
+            { key: 'sensitiveDesc', label: '隐藏说明（敏感）', type: 'check' },
             { key: 'image', label: '步骤图片', type: 'image', height: 200 },
           ]"
           add-label="添加步骤"
-          :add-factory="() => ({ ...newRow('step'), title: '', desc: '', image: '' })"
+          :add-factory="() => ({
+            ...newRow('step'),
+            title: '',
+            desc: '',
+            image: '',
+            sensitiveDesc: true,
+          })"
         />
       </section>
 
@@ -208,6 +216,7 @@ function save() {
             { key: 'name', label: '设备名称' },
             { key: 'note', label: '一句话说明' },
             { key: 'itemsText', label: '配套耗材（顿号分隔）' },
+            { key: 'sensitive', label: '敏感设备信息', type: 'check' },
             { key: 'image', label: '设备图片', type: 'image', height: 180 },
           ]"
           add-label="添加设备"
@@ -218,8 +227,16 @@ function save() {
             note: '',
             itemsText: '',
             image: '',
+            sensitive: true,
           })"
         />
+        <label class="check">
+          <input
+            v-model="form.modules.equipment.consumablesSensitive"
+            type="checkbox"
+          />
+          辅材耗材为敏感工艺信息（隐藏时同步隐藏）
+        </label>
         <h3>辅材耗材</h3>
         <RowsEditor
           :rows="form.modules.equipment.consumables"
@@ -323,6 +340,19 @@ function save() {
 .field input:focus,
 .field textarea:focus {
   border-color: var(--accent-soft);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  margin: 4px 0 14px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.check input {
+  margin-right: 8px;
 }
 
 .hint {

@@ -7,7 +7,7 @@ defineProps({
 <template>
   <footer class="footer" data-section="footer">
     <div class="brand">
-      {{ category?.manufacturer || '翰森工作室' }}
+      {{ category?.manufacturer || '瀚森工作室' }}
     </div>
     <p class="slogan">每一件器物，都经得起日常的使用与时间的注视</p>
     <div class="divider"></div>

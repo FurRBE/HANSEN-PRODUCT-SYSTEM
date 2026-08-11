@@ -1,0 +1,8 @@
+services:
+  hansen-mall:
+    build: .
+    image: hansen-mall:latest
+    container_name: hansen-mall
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8090:80"
