@@ -1,9 +1,10 @@
 <script setup>
+import { computed } from 'vue'
 import SectionHeader from './SectionHeader.vue'
 import PhotoFrame from './PhotoFrame.vue'
 import { store } from '@/store/useStore'
 
-defineProps({
+const props = defineProps({
   module: { type: Object, required: true },
 })
 
@@ -13,6 +14,12 @@ function splitItems(text) {
     .map((item) => item.trim())
     .filter(Boolean)
 }
+
+const consumablesVisible = computed(() =>
+  store.hideProcessInfo
+    ? props.module.consumablesSafe || []
+    : props.module.consumables || [],
+)
 </script>
 
 <template>
@@ -27,10 +34,20 @@ function splitItems(text) {
         v-for="device in module.devices"
         :key="device.id || device.name"
         class="device-card"
-        :class="{ 'hidden-device': store.hideProcessInfo && device.sensitive }"
       >
-        <template v-if="store.hideProcessInfo && device.sensitive">
-          <h3 class="d-name d-generic">{{ device.label }}</h3>
+        <template v-if="store.hideProcessInfo">
+          <span class="d-label">{{ device.label }}</span>
+          <h3 class="d-name">{{ device.safeName || device.label }}</h3>
+          <p v-if="device.safeNote" class="d-note">{{ device.safeNote }}</p>
+          <div v-if="splitItems(device.safeItemsText).length" class="chips">
+            <span
+              v-for="item in splitItems(device.safeItemsText)"
+              :key="item"
+              class="chip"
+            >
+              {{ item }}
+            </span>
+          </div>
         </template>
         <template v-else>
           <span class="d-label">{{ device.label }}</span>
@@ -50,11 +67,11 @@ function splitItems(text) {
         </template>
       </div>
     </div>
-    <div v-if="!store.hideProcessInfo || !module.consumablesSensitive" class="consumables">
+    <div v-if="consumablesVisible.length > 0" class="consumables">
       <span class="c-label">辅材耗材</span>
       <div class="chips">
         <span
-          v-for="item in module.consumables"
+          v-for="item in consumablesVisible"
           :key="item.id || item.value"
           class="chip"
         >
@@ -100,18 +117,6 @@ function splitItems(text) {
   line-height: 1.4;
 }
 
-.d-generic {
-  margin-top: 0;
-  font-size: 28px;
-  text-align: center;
-}
-
-.hidden-device {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 200px;
-}
 
 .d-note {
   margin-top: 10px;

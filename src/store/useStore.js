@@ -2,6 +2,12 @@ import { computed, reactive, watch } from 'vue'
 import { dbGet, dbSet, fileDelete, fileGet, filePut } from './db'
 import { seedCategories, seedProducts } from '@/data/seed'
 import { applyScheme } from '@/data/schemes'
+import {
+  SAFE_CONSUMABLES,
+  SAFE_DEVICES,
+  SAFE_PARAM_VALUES,
+  SAFE_STEP_DESCS,
+} from '@/data/safeTexts'
 
 export const store = reactive({
   ready: false,
@@ -69,25 +75,28 @@ export async function initStore() {
 }
 
 /**
- * 兼容旧数据：为缺少敏感标记的字段补齐默认值
+ * 兼容旧数据：为工艺相关字段补齐简化版（安全）文案
  */
 function normalizeCategory(category) {
   const craft = category?.modules?.craft
   if (craft) {
     ;(craft.params || []).forEach((param) => {
-      if (param.sensitive === undefined) param.sensitive = true
+      if (!param.safeValue) param.safeValue = SAFE_PARAM_VALUES[param.label] || ''
     })
     ;(craft.steps || []).forEach((step) => {
-      if (step.sensitiveDesc === undefined) step.sensitiveDesc = true
+      if (!step.safeDesc) step.safeDesc = SAFE_STEP_DESCS[step.desc] || ''
     })
   }
   const equipment = category?.modules?.equipment
   if (equipment) {
     ;(equipment.devices || []).forEach((device) => {
-      if (device.sensitive === undefined) device.sensitive = true
+      const safe = SAFE_DEVICES[device.name]
+      if (!device.safeName) device.safeName = safe?.safeName || ''
+      if (!device.safeNote) device.safeNote = safe?.safeNote || ''
+      if (!device.safeItemsText) device.safeItemsText = safe?.safeItemsText || ''
     })
-    if (equipment.consumablesSensitive === undefined) {
-      equipment.consumablesSensitive = true
+    if (!equipment.consumablesSafe || equipment.consumablesSafe.length === 0) {
+      equipment.consumablesSafe = structuredClone(SAFE_CONSUMABLES)
     }
   }
 }
@@ -214,7 +223,7 @@ export function createEmptyCategory() {
         intro: '',
         devices: [],
         consumables: [],
-        consumablesSensitive: true,
+        consumablesSafe: [],
       },
       footer: {
         enabled: true,

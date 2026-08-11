@@ -167,10 +167,15 @@ function save() {
           :fields="[
             { key: 'label', label: '参数名' },
             { key: 'value', label: '参数值' },
-            { key: 'sensitive', label: '敏感参数', type: 'check' },
+            { key: 'safeValue', label: '简化参数值（隐藏时显示）' },
           ]"
           add-label="添加参数"
-          :add-factory="() => ({ ...newRow('param'), label: '', value: '', sensitive: true })"
+          :add-factory="() => ({
+            ...newRow('param'),
+            label: '',
+            value: '',
+            safeValue: '',
+          })"
         />
         <h3>工艺步骤</h3>
         <RowsEditor
@@ -178,7 +183,7 @@ function save() {
           :fields="[
             { key: 'title', label: '步骤名称' },
             { key: 'desc', label: '步骤说明', type: 'textarea' },
-            { key: 'sensitiveDesc', label: '隐藏说明（敏感）', type: 'check' },
+            { key: 'safeDesc', label: '简化说明（隐藏时显示）', type: 'textarea' },
             { key: 'image', label: '步骤图片', type: 'image', height: 200 },
           ]"
           add-label="添加步骤"
@@ -186,8 +191,8 @@ function save() {
             ...newRow('step'),
             title: '',
             desc: '',
+            safeDesc: '',
             image: '',
-            sensitiveDesc: true,
           })"
         />
       </section>
@@ -216,7 +221,9 @@ function save() {
             { key: 'name', label: '设备名称' },
             { key: 'note', label: '一句话说明' },
             { key: 'itemsText', label: '配套耗材（顿号分隔）' },
-            { key: 'sensitive', label: '敏感设备信息', type: 'check' },
+            { key: 'safeName', label: '简化设备名称（隐藏时显示）' },
+            { key: 'safeNote', label: '简化说明（隐藏时显示）' },
+            { key: 'safeItemsText', label: '简化耗材（隐藏时显示，顿号分隔）' },
             { key: 'image', label: '设备图片', type: 'image', height: 180 },
           ]"
           add-label="添加设备"
@@ -226,23 +233,25 @@ function save() {
             name: '',
             note: '',
             itemsText: '',
+            safeName: '',
+            safeNote: '',
+            safeItemsText: '',
             image: '',
-            sensitive: true,
           })"
         />
-        <label class="check">
-          <input
-            v-model="form.modules.equipment.consumablesSensitive"
-            type="checkbox"
-          />
-          辅材耗材为敏感工艺信息（隐藏时同步隐藏）
-        </label>
         <h3>辅材耗材</h3>
         <RowsEditor
           :rows="form.modules.equipment.consumables"
           :fields="[{ key: 'value', label: '名称' }]"
           add-label="添加耗材"
           :add-factory="() => ({ ...newRow('consumable'), value: '' })"
+        />
+        <h3>简化辅材（隐藏工艺信息时显示）</h3>
+        <RowsEditor
+          :rows="form.modules.equipment.consumablesSafe"
+          :fields="[{ key: 'value', label: '名称' }]"
+          add-label="添加简化辅材"
+          :add-factory="() => ({ ...newRow('safeConsumable'), value: '' })"
         />
       </section>
 

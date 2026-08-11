@@ -8,12 +8,15 @@ const props = defineProps({
   module: { type: Object, required: true },
 })
 
-const hideParams = computed(
-  () =>
-    store.hideProcessInfo &&
-    props.module.params.length > 0 &&
-    props.module.params.every((param) => param.sensitive),
-)
+const visibleParams = computed(() => {
+  if (!store.hideProcessInfo) return props.module.params
+  return props.module.params.filter((param) => param.safeValue)
+})
+
+function stepText(step) {
+  if (!store.hideProcessInfo) return step.desc
+  return step.safeDesc || ''
+}
 </script>
 
 <template>
@@ -23,10 +26,12 @@ const hideParams = computed(
       :title="module.title || '工艺流程'"
       :intro="module.intro || ''"
     />
-    <div v-if="module.params.length > 0 && !hideParams" class="params">
-      <div v-for="p in module.params" :key="p.id || p.label" class="param">
+    <div v-if="visibleParams.length > 0" class="params">
+      <div v-for="p in visibleParams" :key="p.id || p.label" class="param">
         <span class="p-label">{{ p.label }}</span>
-        <span class="p-value">{{ p.value }}</span>
+        <span class="p-value">
+          {{ store.hideProcessInfo && p.safeValue ? p.safeValue : p.value }}
+        </span>
       </div>
     </div>
     <div class="steps">
@@ -37,8 +42,8 @@ const hideParams = computed(
         </div>
         <div class="body">
           <h3 class="step-title">{{ step.title }}</h3>
-          <p v-if="!store.hideProcessInfo || !step.sensitiveDesc" class="step-desc">
-            {{ step.desc }}
+          <p v-if="stepText(step)" class="step-desc">
+            {{ stepText(step) }}
           </p>
           <PhotoFrame
             class="step-photo"
