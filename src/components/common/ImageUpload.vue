@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { blobUrls, ensureBlobUrl, removeImage, uploadImage } from '@/store/useStore'
 
 const props = defineProps({
@@ -10,6 +10,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue'])
 const busy = ref(false)
+const failed = ref(false)
 const inputRef = ref(null)
 
 const preview = computed(() => {
@@ -26,15 +27,32 @@ const refId = computed(() =>
     : null,
 )
 
-if (refId.value) ensureBlobUrl(refId.value)
+watch(
+  () => props.modelValue,
+  () => {
+    failed.value = false
+  },
+  { immediate: true },
+)
+
+// 图片引用变化时实时加载对应的对象 URL（上传、更换后无需刷新即可预览）
+watch(
+  refId,
+  (id) => {
+    if (id) ensureBlobUrl(id)
+  },
+  { immediate: true },
+)
 
 async function onFile(event) {
   const file = event.target.files?.[0]
   if (!file || busy.value) return
   busy.value = true
   try {
+    const oldRef = refId.value ? props.modelValue : null
     const ref = await uploadImage(file)
     emit('update:modelValue', ref)
+    if (oldRef) await removeImage(oldRef)
   } finally {
     busy.value = false
     event.target.value = ''
@@ -53,14 +71,20 @@ function choose() {
 
 <template>
   <div class="image-upload">
-    <div v-if="preview" class="preview" :style="{ height: height + 'px' }">
-      <img :src="preview" alt="预览" />
+    <div v-if="preview && !failed" class="preview" :style="{ height: height + 'px' }">
+      <img :src="preview" alt="预览" @error="failed = true" />
       <div class="actions">
         <button type="button" @click="choose">更换</button>
         <button type="button" class="danger" @click="remove">移除</button>
       </div>
     </div>
-    <button v-else type="button" class="empty" :style="{ height: height + 'px' }" @click="choose">
+    <button
+      v-else
+      type="button"
+      class="empty"
+      :style="{ height: height + 'px' }"
+      @click="choose"
+    >
       <span class="plus">＋</span>
       <span class="hint">{{ busy ? '上传中…' : label }}</span>
     </button>
